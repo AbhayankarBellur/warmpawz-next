@@ -8,6 +8,7 @@ import { AppLink } from "../shared/AppLink";
 
 interface BlogCardProps {
 	id: number;
+	href?: string;
 	title: string;
 	excerpt?: string;
 	imageUrl?: string;
@@ -19,6 +20,7 @@ interface BlogCardProps {
 
 const BlogCard = ({
 	id,
+	href,
 	title,
 	excerpt = "Coming soon...",
 	imageUrl,
@@ -62,7 +64,7 @@ const BlogCard = ({
 	return (
 		<div ref={cardRef} className="h-full">
 			<AppLink
-				href={`/blog/${id}`}
+				href={href || `/blog/${id}`}
 				className="group bg-white rounded-2xl border-2 border-[#F5A855] overflow-hidden shadow-sm hover:shadow-lg transition-all duration-500 ease-out hover:-translate-y-2 hover:scale-[1.15] cursor-pointer flex flex-col h-full"
 			>
 				{/* Image */}

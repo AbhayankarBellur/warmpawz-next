@@ -4,6 +4,7 @@ Allow: /
 
 # Disallow admin/internal paths
 Disallow: /api/
+Disallow: /portal
 
 # Sitemap location
 Sitemap: https://warmpawz.com/sitemap.xml

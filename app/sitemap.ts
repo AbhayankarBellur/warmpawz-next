@@ -1,11 +1,13 @@
 import { MetadataRoute } from 'next';
-import { blogArticles } from '@/data/blogArticles';
+import { fetchPublishedBlogs } from '@/lib/blog-api';
+import { toAbsoluteUrl } from '@/lib/metadata';
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const revalidate = 300;
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = 'https://warmpawz.com';
-  
-  // Static pages
-  const staticPages = [
+
+  const staticPages: MetadataRoute.Sitemap = [
     '',
     '/about',
     '/blog',
@@ -18,17 +20,20 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date(),
-    changeFrequency: 'weekly' as const,
+    changeFrequency: 'weekly',
     priority: route === '' ? 1 : 0.8,
   }));
 
-  // Blog article pages
-  const blogPages = blogArticles.map((article, index) => ({
-    url: `${baseUrl}/blog/${index + 1}`,
-    lastModified: new Date(article.date),
-    changeFrequency: 'monthly' as const,
-    priority: 0.6,
-  }));
+  const blogs = await fetchPublishedBlogs();
+  const blogPages: MetadataRoute.Sitemap = blogs
+    .filter((b) => !b.seo?.noIndex)
+    .map((blog) => ({
+      url: `${baseUrl}/blog/${blog.slug || blog.legacyId}`,
+      lastModified: new Date(blog.updatedAt || blog.publishedAt),
+      changeFrequency: 'monthly',
+      priority: 0.7,
+      images: [toAbsoluteUrl(blog.coverImage.url)],
+    }));
 
   return [...staticPages, ...blogPages];
 }

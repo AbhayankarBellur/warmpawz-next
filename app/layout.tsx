@@ -104,7 +104,7 @@ export default function RootLayout({
 			<body
 				className={baloo2.className}
 				style={{
-					background: GRADIENTS.warm,
+					backgroundImage: GRADIENTS.warm,
 					backgroundSize: "100% 100vh",
 					minHeight: "100vh",
 				}}

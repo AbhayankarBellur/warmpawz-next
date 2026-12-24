@@ -1,4 +1,4 @@
-import { siteConfig } from './metadata';
+import { siteConfig, toAbsoluteUrl } from './metadata';
 
 export function generateOrganizationSchema() {
   return {
@@ -28,14 +28,6 @@ export function generateWebSiteSchema() {
     name: siteConfig.name,
     url: siteConfig.url,
     description: siteConfig.description,
-    potentialAction: {
-      '@type': 'SearchAction',
-      target: {
-        '@type': 'EntryPoint',
-        urlTemplate: `${siteConfig.url}/blog?search={search_term_string}`,
-      },
-      'query-input': 'required name=search_term_string',
-    },
   };
 }
 
@@ -47,6 +39,10 @@ export function generateArticleSchema({
   dateModified,
   author,
   url,
+  keywords,
+  articleSection,
+  schemaType = 'Article',
+  wordCount,
 }: {
   title: string;
   description: string;
@@ -55,31 +51,30 @@ export function generateArticleSchema({
   dateModified?: string;
   author: string;
   url: string;
+  keywords?: string[];
+  articleSection?: string;
+  schemaType?: 'Article' | 'BlogPosting' | 'NewsArticle';
+  wordCount?: number;
 }) {
+  const fullUrl = toAbsoluteUrl(url);
   return {
     '@context': 'https://schema.org',
-    '@type': 'Article',
+    '@type': schemaType,
     headline: title,
     description,
-    image: `${siteConfig.url}${image}`,
+    image: toAbsoluteUrl(image),
     datePublished,
     dateModified: dateModified || datePublished,
-    author: {
-      '@type': 'Organization',
-      name: author,
-    },
+    ...(keywords && keywords.length > 0 ? { keywords: keywords.join(', ') } : {}),
+    ...(articleSection ? { articleSection } : {}),
+    ...(wordCount ? { wordCount } : {}),
+    author: { '@type': 'Organization', name: author },
     publisher: {
       '@type': 'Organization',
       name: siteConfig.name,
-      logo: {
-        '@type': 'ImageObject',
-        url: `${siteConfig.url}/logo.png`,
-      },
+      logo: { '@type': 'ImageObject', url: `${siteConfig.url}/logo.png` },
     },
-    mainEntityOfPage: {
-      '@type': 'WebPage',
-      '@id': `${siteConfig.url}${url}`,
-    },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': fullUrl },
   };
 }
 
@@ -91,7 +86,7 @@ export function generateBreadcrumbSchema(items: { name: string; url: string }[])
       '@type': 'ListItem',
       position: index + 1,
       name: item.name,
-      item: `${siteConfig.url}${item.url}`,
+      item: toAbsoluteUrl(item.url),
     })),
   };
 }
@@ -103,10 +98,7 @@ export function generateFAQSchema(faqs: { question: string; answer: string }[]) 
     mainEntity: faqs.map((faq) => ({
       '@type': 'Question',
       name: faq.question,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: faq.answer,
-      },
+      acceptedAnswer: { '@type': 'Answer', text: faq.answer },
     })),
   };
 }
@@ -115,16 +107,9 @@ export function generateServiceSchema() {
   return {
     '@context': 'https://schema.org',
     '@type': 'Service',
-    provider: {
-      '@type': 'Organization',
-      name: siteConfig.name,
-      url: siteConfig.url,
-    },
+    provider: { '@type': 'Organization', name: siteConfig.name, url: siteConfig.url },
     serviceType: 'Pet Care Services',
-    areaServed: {
-      '@type': 'Country',
-      name: 'India',
-    },
+    areaServed: { '@type': 'Country', name: 'India' },
     hasOfferCatalog: {
       '@type': 'OfferCatalog',
       name: 'Pet Care Services',
